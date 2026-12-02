@@ -1,0 +1,31 @@
+{
+  "version": "0.1-demo",
+  "title": "Srinagar OD Survey",
+  "lists": {
+    "zones": ["Lal Chowk", "Dalgate", "Rajbagh", "Batamaloo", "Hazratbal", "Soura", "Nowgam", "Pantha Chowk", "Parimpora", "Airport / Humhama", "Ganderbal", "Budgam", "Pulwama", "Anantnag", "Baramulla", "Jammu & beyond"]
+  },
+  "questions": [
+    { "id": "surveyor", "type": "text", "label": "Surveyor ID", "required": true, "persist": true },
+    { "id": "station", "type": "single", "label": "Survey station", "options": ["OD-01", "OD-02", "OD-03", "OD-04"], "required": true, "persist": true },
+    { "id": "direction", "type": "single", "label": "Direction of travel", "options": ["Towards city", "Away from city"], "required": true },
+    { "id": "vehicle", "type": "single", "label": "Vehicle type", "options": ["Car / Jeep", "Two-wheeler", "Auto", "Taxi / Tempo traveller", "Bus", "LCV", "Truck (2-axle)", "Truck (3+ axle)"], "required": true },
+
+    { "id": "commodity", "type": "single", "label": "Commodity carried", "options": ["Fruits / Vegetables", "Construction material", "Fuel", "FMCG / Parcels", "Other"], "allow_other": true, "required": true,
+      "show_if": { "q": "vehicle", "in": ["LCV", "Truck (2-axle)", "Truck (3+ axle)"] } },
+    { "id": "load_status", "type": "single", "label": "Load status", "options": ["Loaded", "Partly loaded", "Empty"], "required": true,
+      "show_if": { "q": "vehicle", "in": ["LCV", "Truck (2-axle)", "Truck (3+ axle)"] } },
+    { "id": "occupancy", "type": "number", "label": "Persons in {{vehicle}} (incl. driver)", "min": 1, "max": 80, "required": true,
+      "show_if": { "q": "vehicle", "not_in": ["LCV", "Truck (2-axle)", "Truck (3+ axle)"] } },
+
+    { "id": "origin", "type": "single", "label": "Where did this trip start?", "options": "zones", "allow_other": true, "required": true },
+    { "id": "destination", "type": "single", "label": "Where is this {{vehicle}} going?", "options": "zones", "allow_other": true, "exclude_answer_of": "origin", "required": true },
+
+    { "id": "purpose", "type": "single", "label": "Trip purpose", "options": ["Work", "Business", "Education", "Tourism", "Shopping", "Health", "Social / Religious", "Return home"], "required": true,
+      "show_if": { "q": "vehicle", "not_in": ["LCV", "Truck (2-axle)", "Truck (3+ axle)"] } },
+    { "id": "stay_days", "type": "number", "label": "How many days staying in Srinagar?", "min": 0, "max": 90, "required": true,
+      "show_if": { "q": "purpose", "eq": "Tourism" } },
+    { "id": "frequency", "type": "single", "label": "How often do you make this trip?", "options": ["Daily", "2-3 times a week", "Weekly", "Monthly", "Occasionally"], "required": true,
+      "show_if": { "not": { "q": "purpose", "eq": "Tourism" } } },
+    { "id": "remarks", "type": "text", "label": "Remarks (optional)" }
+  ]
+}

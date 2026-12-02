@@ -1,0 +1,296 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OD Survey</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2757D6">
+<style>
+  :root{
+    --brand:#2757D6; --brand-2:#1B3FA8; --brand-soft:#EEF3FF;
+    --bg:#F3F5FB; --card:#FFFFFF; --text:#0F172A; --muted:#64748B;
+    --line:#E2E8F0; --err:#DC2626; --radius:16px;
+    --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0B1020; --card:#131A2E; --text:#E6EBF5; --muted:#94A3B8;
+      --line:#26314D; --brand-soft:#1A2750; --shadow:0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1020; --card:#131A2E; --text:#E6EBF5; --muted:#94A3B8;
+    --line:#26314D; --brand-soft:#1A2750; --shadow:0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--text); background:var(--bg); background-color:#F3F5FB;
+    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    position:sticky; top:0; z-index:5;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:14px 18px; color:#fff;
+    background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+    box-shadow:0 2px 10px rgba(39,87,214,.25);
+  }
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .brand .dot{width:10px; height:10px; border-radius:50%; background:#7CF0B5; box-shadow:0 0 0 4px rgba(124,240,181,.25); flex:none}
+  #title{font-size:17px; font-weight:700; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #badge{
+    font-size:13px; font-weight:600; white-space:nowrap;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.25);
+    padding:5px 11px; border-radius:999px;
+  }
+  main{max-width:620px; margin:0 auto; padding:18px 16px 40px}
+  #app{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:22px 20px 20px; min-height:60vh;
+    animation:rise .25s ease-out;
+  }
+  @keyframes rise{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  .bar{height:8px; background:var(--line); border-radius:999px; overflow:hidden; margin-bottom:14px}
+  .bar i{
+    display:block; height:100%; border-radius:999px;
+    background:linear-gradient(90deg,var(--brand),#5B8DEF); transition:width .3s ease;
+  }
+  small{
+    display:block; color:var(--muted); font-size:12px; font-weight:700;
+    letter-spacing:.8px; text-transform:uppercase; margin-bottom:6px;
+  }
+  h2{font-size:22px; line-height:1.3; font-weight:700; margin:0 0 16px; color:var(--text)}
+
+  .opt{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    width:100%; text-align:left; cursor:pointer;
+    min-height:54px; padding:14px 16px; margin:0 0 10px;
+    border:1.5px solid var(--line); border-radius:14px;
+    background:var(--card); color:var(--text); font:inherit; font-size:16px; font-weight:500;
+    transition:border-color .15s, background .15s, transform .05s, box-shadow .15s;
+  }
+  .opt:hover{border-color:#B9C9F5}
+  .opt:active{transform:scale(.99)}
+  .opt::after{
+    content:""; flex:none; width:20px; height:20px; border-radius:50%;
+    border:2px solid #CBD5E1; background:transparent;
+    transition:all .15s;
+  }
+  .opt[aria-pressed=true]{
+    border-color:var(--brand); background:var(--brand-soft); font-weight:600;
+    box-shadow:0 0 0 3px rgba(39,87,214,.12);
+  }
+  .opt[aria-pressed=true]::after{
+    border-color:var(--brand);
+    background:radial-gradient(circle,var(--brand) 0 5px,transparent 6px);
+  }
+
+  input[type=text],input[type=number]{
+    width:100%; min-height:54px; padding:14px 16px; font:inherit; font-size:18px;
+    color:var(--text); background:var(--card);
+    border:1.5px solid var(--line); border-radius:14px; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus,input[type=number]:focus{
+    border-color:var(--brand); box-shadow:0 0 0 4px rgba(39,87,214,.15);
+  }
+  input::placeholder{color:#94A3B8}
+
+  .nav{display:flex; gap:10px; margin-top:22px}
+  .nav button{
+    flex:1; min-height:52px; padding:12px 16px; font:inherit; font-size:16px; font-weight:600;
+    border:0; border-radius:14px; cursor:pointer;
+    transition:transform .05s, opacity .15s, box-shadow .15s;
+  }
+  .nav button:active{transform:scale(.98)}
+  .nav button:disabled{opacity:.4; cursor:not-allowed}
+  .primary{color:#fff; background:linear-gradient(135deg,var(--brand),var(--brand-2)); box-shadow:0 6px 16px rgba(39,87,214,.28)}
+  .ghost{color:var(--text); background:var(--bg); border:1.5px solid var(--line) !important}
+  button:focus-visible,input:focus-visible{outline:3px solid #93B4FF; outline-offset:2px}
+
+  .err{color:var(--err); font-size:14px; font-weight:600; margin-top:10px; min-height:1.2em}
+  @media (min-width:480px){
+    #app{padding:28px 26px 24px}
+    h2{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot" aria-hidden="true"></span><b id="title">OD Survey</b></div>
+  <span id="badge" role="status">…</span>
+</header>
+<main id="app">Loading…</main>
+<script>
+const CONFIG = {
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbw1KfrTCu_5OqsItiJb59dHHO3h0t0xDLnm20mLcRD5x9v8rAXAgKqnpqJYxzU5S6a1/exec',
+  TOKEN: 'b6b1fe246c49cc87a6e4060c00ee443658bb1e550a1c5f92cfb96babef314943',   // must match TOKEN in Code.gs
+  BATCH: 20,
+};
+const QK = 'od_queue';
+let survey, answers = {}, idx = -1, meta = {};
+
+/* ---------- rule engine ---------- */
+function match(c, a) {
+  if (!c) return true;
+  if (c.all) return c.all.every(x => match(x, a));
+  if (c.any) return c.any.some(x => match(x, a));
+  if (c.not) return !match(c.not, a);
+  const v = a[c.q], has = x => Array.isArray(v) ? v.includes(x) : v === x;
+  if ('eq' in c) return v === c.eq;
+  if ('in' in c) return c.in.some(has);
+  if ('not_in' in c) return v !== undefined && !c.not_in.some(has);
+  if ('gt' in c) return Number(v) > c.gt;
+  if ('lt' in c) return Number(v) < c.lt;
+  if ('answered' in c) return (v !== undefined && v !== '') === c.answered;
+  return true;
+}
+const visible = q => match(q.show_if, answers);
+function prune() {           // drop answers of questions that became hidden
+  for (const q of survey.questions) if (!visible(q)) delete answers[q.id];
+}
+function optionsOf(q) {
+  let o = typeof q.options === 'string' ? survey.lists[q.options] : (q.options || []);
+  if (q.exclude_answer_of) o = o.filter(x => x !== answers[q.exclude_answer_of]);
+  return q.allow_other && !o.includes('Other') ? [...o, 'Other'] : o;
+}
+const pipe = s => s.replace(/\{\{(\w+)\}\}/g, (_, k) => answers[k] ?? '…');
+
+/* ---------- UI ---------- */
+const app = document.getElementById('app');
+const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+function render() {
+  const q = survey.questions[idx];
+  if (q.persist && answers[q.id] === undefined && localStorage.getItem('p_' + q.id)) answers[q.id] = localStorage.getItem('p_' + q.id);
+  const shown = survey.questions.filter(visible);
+  const pos = shown.indexOf(q) + 1;
+  const err = el('div', { className: 'err', role: 'alert' });
+  let body;
+
+  if (q.type === 'single' || q.type === 'multi') {
+    const isOther = v => typeof v === 'string' && v.startsWith('Other');
+    const other = el('input', { type: 'text', placeholder: 'Specify other', hidden: true });
+    const cur = answers[q.id];
+    body = el('div', {}, optionsOf(q).map(opt => {
+      const on = q.type === 'multi' ? (cur || []).includes(opt) : (opt === 'Other' ? isOther(cur) : cur === opt);
+      const b = el('button', { className: 'opt', type: 'button', textContent: opt });
+      b.setAttribute('aria-pressed', on);
+      b.onclick = () => {
+        if (q.type === 'multi') {
+          const s = new Set(answers[q.id] || []); s.has(opt) ? s.delete(opt) : s.add(opt);
+          answers[q.id] = [...s];
+        } else answers[q.id] = opt === 'Other' ? 'Other: ' : opt;
+        prune(); render();
+      };
+      return b;
+    }));
+    if (q.type === 'single' && isOther(cur)) {
+      other.hidden = false; other.value = cur.slice(7);
+      other.oninput = () => answers[q.id] = 'Other: ' + other.value.trim();
+      body.append(other);
+    }
+  } else {
+    const inp = el('input', { type: q.type === 'number' ? 'number' : 'text', inputMode: q.type === 'number' ? 'numeric' : 'text',
+      value: answers[q.id] ?? '' });
+    if (q.type === 'number') { inp.min = q.min ?? ''; inp.max = q.max ?? ''; }
+    inp.oninput = () => answers[q.id] = inp.value.trim();
+    if (inp.value) answers[q.id] = inp.value;
+    body = inp; setTimeout(() => inp.focus(), 0);
+  }
+
+  const back = el('button', { className: 'ghost', textContent: 'Back', disabled: pos <= 1, onclick: () => go(-1) });
+  const next = el('button', { className: 'primary', textContent: 'Next', onclick: () => { const m = check(q); m ? err.textContent = m : go(1); } });
+
+  app.replaceChildren(
+    el('div', { className: 'bar' }, [el('i', { style: `width:${Math.round(pos / shown.length * 100)}%` })]),
+    el('small', { textContent: `Question ${pos} of ~${shown.length}` }),
+    el('h2', { textContent: pipe(q.label) }), body, err,
+    el('div', { className: 'nav' }, [back, next]));
+}
+
+function check(q) {
+  const v = answers[q.id];
+  if (q.required && (v === undefined || v === '' || v === 'Other: ' || (Array.isArray(v) && !v.length))) return 'Required';
+  if (q.type === 'number' && v !== undefined && v !== '') {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return 'Enter a number';
+    if (q.min !== undefined && n < q.min) return `Min ${q.min}`;
+    if (q.max !== undefined && n > q.max) return `Max ${q.max}`;
+  }
+  return '';
+}
+
+function go(dir) {
+  prune();
+  let i = idx + dir;
+  while (i >= 0 && i < survey.questions.length && !visible(survey.questions[i])) i += dir;
+  if (i >= survey.questions.length) return finish();
+  if (i >= 0) { idx = i; render(); }
+}
+
+function start() {
+  answers = {}; meta = { started_at: new Date().toISOString() };
+  navigator.geolocation?.getCurrentPosition(
+    p => Object.assign(meta, { lat: p.coords.latitude, lng: p.coords.longitude, gps_acc_m: Math.round(p.coords.accuracy) }),
+    () => {}, { enableHighAccuracy: true, timeout: 15000 });
+  idx = -1; go(1);
+}
+
+function finish() {
+  for (const q of survey.questions) if (q.persist && answers[q.id]) localStorage.setItem('p_' + q.id, answers[q.id]);
+  const rec = { uuid: crypto.randomUUID(), form_version: survey.version, ...meta, submitted_at: new Date().toISOString() };
+  for (const q of survey.questions) if (visible(q)) rec[q.id] = Array.isArray(answers[q.id]) ? answers[q.id].join('; ') : (answers[q.id] ?? '');
+  const queue = loadQ(); queue.push(rec); saveQ(queue);   // saved on phone FIRST, then synced
+  badge(); sync();
+  app.replaceChildren(el('h2', { textContent: 'Saved ✓' }),
+    el('div', { className: 'nav' }, [el('button', { className: 'primary', textContent: 'Next survey', onclick: start })]),
+    el('div', { className: 'nav' }, [el('button', { className: 'ghost', textContent: 'Download pending backup', onclick: backup })]));
+}
+
+/* ---------- offline queue + sync ---------- */
+const loadQ = () => JSON.parse(localStorage.getItem(QK) || '[]');
+const saveQ = q => localStorage.setItem(QK, JSON.stringify(q));
+function badge() {
+  const n = loadQ().length;
+  document.getElementById('badge').textContent = (navigator.onLine ? '' : 'Offline · ') + (n ? `${n} pending` : 'All synced');
+}
+let syncing = false, wait = 5000;
+async function sync() {
+  if (syncing || !navigator.onLine || !loadQ().length) return badge();
+  syncing = true;
+  try {
+    const batch = loadQ().slice(0, CONFIG.BATCH);
+    const r = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: CONFIG.TOKEN, records: batch }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    const done = new Set(j.accepted);
+    saveQ(loadQ().filter(x => !done.has(x.uuid)));
+    wait = 5000;
+    if (loadQ().length) setTimeout(sync, 300);
+  } catch (e) {
+    wait = Math.min(wait * 2, 300000) * (0.75 + Math.random() / 2);   // backoff + jitter
+    setTimeout(sync, wait);
+  } finally { syncing = false; badge(); }
+}
+function backup() {
+  const a = el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(loadQ())], { type: 'application/json' })),
+    download: `od_pending_${Date.now()}.json` });
+  a.click();
+}
+addEventListener('online', sync); addEventListener('offline', badge);
+setInterval(sync, 20000);
+
+/* ---------- boot ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+fetch('survey.json').then(r => r.json()).then(s => {
+  survey = s; document.getElementById('title').textContent = s.title; badge(); sync(); start();
+}).catch(() => app.textContent = 'Could not load survey.json');
+</script>
+</body>
+</html>
